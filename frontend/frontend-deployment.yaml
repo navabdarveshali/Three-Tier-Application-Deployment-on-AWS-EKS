@@ -1,0 +1,48 @@
+# --- Frontend Deployment ---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontend-deployment
+  namespace: three-tier-app
+  labels:
+    app: frontend
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: frontend
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 1
+      maxSurge: 1
+  template:
+    metadata:
+      labels:
+        app: frontend
+    spec:
+      serviceAccountName: my-serviceaccount
+      containers:
+      - name: frontend
+        image: navabdarveshali/frontend-image:latest # <--- IMPORTANT: Replace with your frontend image
+        ports:
+        - containerPort: 5173 # Adjust if your frontend uses a different port
+        envFrom:
+        - configMapRef:
+           name: three-tier-config
+        ports:
+          - containerPort: 5173
+        resources:
+          requests:
+            cpu: "100m"
+            memory: "128Mi"
+          limits:
+            cpu: "500m"
+            memory: "256Mi"
+      volumes:
+      - name: secrets-store-inline
+        csi:
+          driver: secrets-store.csi.k8s.io
+          readOnly: true
+          volumeAttributes:
+            secretProviderClass: project-cred  

@@ -1,0 +1,30 @@
+{
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Effect": "Allow",
+          "Action": [
+            "kms:CreateGrant",
+            "kms:ListGrants",
+            "kms:RevokeGrant"
+          ],
+          "Resource": ["arn:aws:kms:ap-south-1:375921323821:key/79830a37-a503-4c1c-804b-c07d013e9b83"],
+          "Condition": {
+            "Bool": {
+              "kms:GrantIsForAWSResource": "true"
+            }
+          }
+        },
+        {
+          "Effect": "Allow",
+          "Action": [
+            "kms:Encrypt",
+            "kms:Decrypt",
+            "kms:ReEncrypt*",
+            "kms:GenerateDataKey*",
+            "kms:DescribeKey"
+          ],
+          "Resource": ["arn:aws:kms:ap-south-1:375921323821:key/79830a37-a503-4c1c-804b-c07d013e9b83"]
+        }
+      ]
+    }

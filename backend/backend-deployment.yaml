@@ -1,0 +1,87 @@
+# --- Backend Deployment ---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend-deployment
+  namespace: three-tier-app
+  labels:
+    app: backend
+spec:
+  replicas: 2 # Start with 2 replicas
+  selector:
+    matchLabels:
+      app: backend
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 1  # During an update, at most 1 pod can be unavailable
+      maxSurge: 1        # During an update, at most 1 extra pod can be created
+  template:
+    metadata:
+      labels:
+        app: backend
+    spec:
+      serviceAccountName: my-serviceaccount
+      containers:
+      - name: backend
+        image: navabdarveshali/backend-image:latest
+        ports:
+          - containerPort: 8080
+        env:
+          - name: JWT_SECRET
+            valueFrom:
+              secretKeyRef:
+                name: backend-cred
+                key: JWT_SECRET
+          - name: REFRESH_TOKEN_EXPIRES_IN
+            valueFrom:
+              secretKeyRef:
+                name: backend-cred
+                key: REFRESH_TOKEN_EXPIRES_IN
+          - name: REFRESH_COOKIE_MAXAGE
+            valueFrom:
+              secretKeyRef:
+                name: backend-cred
+                key: REFRESH_COOKIE_MAXAGE
+          - name: ACCESS_TOKEN_EXPIRES_IN
+            valueFrom:
+              secretKeyRef:
+                name: backend-cred
+                key: ACCESS_TOKEN_EXPIRES_IN
+          - name: ACCESS_COOKIE_MAXAGE
+            valueFrom:
+              secretKeyRef:
+                name: backend-cred
+                key: ACCESS_COOKIE_MAXAGE
+          - name: PORT
+            valueFrom:
+              secretKeyRef:
+                name: backend-cred
+                key: PORT
+          - name: NODE_ENV
+            valueFrom:
+              secretKeyRef:
+                name: backend-cred
+                key: NODE_ENV
+          - name: REDIS_URL
+            valueFrom:
+              secretKeyRef:
+                name: backend-cred
+                key: REDIS_URL
+        envFrom:
+          - configMapRef:
+              name: three-tier-config
+        resources:
+          requests:
+            cpu: "100m"
+            memory: "128Mi"
+          limits:
+            cpu: "500m"
+            memory: "256Mi"
+      volumes:
+      - name: secrets-store-inline
+        csi:
+          driver: secrets-store.csi.k8s.io
+          readOnly: true
+          volumeAttributes:
+            secretProviderClass: project-cred

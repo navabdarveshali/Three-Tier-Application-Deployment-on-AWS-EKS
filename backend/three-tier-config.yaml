@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: three-tier-config
+  namespace: three-tier-app
+data:
+  # Database connection string (for backend -> MongoDB)
+  MONGODB_URI: "mongodb://mongodb-service:27017"
+
+  # API URL (for frontend -> backend)
+  VITE_API_PATH: "http://backend-service:8080"
+
+  # Frontend URL (for backend -> CORS)
+  FRONTEND_URL: "http://frontend-service-lb:5173"

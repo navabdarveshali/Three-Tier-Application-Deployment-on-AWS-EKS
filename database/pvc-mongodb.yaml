@@ -1,0 +1,14 @@
+# --- PersistentVolumeClaim for MongoDB ---
+# This requests a 10Gi volume from the 'aws-ebs-gp3' StorageClass.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: mongo-pvc
+  namespace: three-tier-app
+spec:
+  accessModes:
+    - ReadWriteOnce # Can be mounted as read-write by a single node
+  storageClassName: aws-ebs-gp3
+  resources:
+    requests:
+      storage: 10Gi

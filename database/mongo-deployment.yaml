@@ -1,0 +1,55 @@
+# --- MongoDB Deployment ---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mongo-deployment
+  namespace: three-tier-app
+  labels:
+    app: mongodb
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mongodb
+  template:
+    metadata:
+      labels:
+        app: mongodb
+    spec:
+      serviceAccountName: my-serviceaccount
+      containers:
+      - name: mongodb
+        image: mongo # Official MongoDB image
+        ports:
+        - containerPort: 27017
+        env:
+          - name: MONGO_INITDB_ROOT_USERNAME
+            valueFrom:
+              secretKeyRef:
+                name: backend-cred # This will be created by the CSI driver
+                key: MONGO_INITDB_ROOT_USERNAME
+          - name: MONGO_INITDB_ROOT_PASSWORD
+            valueFrom:
+              secretKeyRef:
+                name: backend-cred # This will be created by the CSI driver
+                key: MONGO_INITDB_ROOT_PASSWORD
+        volumeMounts:
+        - name: mongo-persistent-storage
+          mountPath: /data/db
+        - name: secrets-store-inline
+          mountPath: "/mnt/secrets-store"
+          readOnly: true
+      volumes:
+      - name: mongo-persistent-storage
+        persistentVolumeClaim:
+          claimName: mongo-pvc
+      - name: secrets-store-inline
+        csi:
+          driver: secrets-store.csi.k8s.io
+          readOnly: true
+          volumeAttributes:
+            secretProviderClass: project-cred
+          # This part is crucial: it syncs the mounted secrets into a native Kubernetes Secret
+          # The env vars above can then reference this newly created secret.
+          # nodePublishSecretRef:
+          #   name: project-cred
